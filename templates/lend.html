@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}办理借出{% endblock %}
+{% block content %}
+<h1>办理借出</h1>
+<p class="hint">同学的话先整理成草稿，核对更正后再由老师实际交付、签认时间。没点收的设备不能再借。</p>
+
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+
+<section class="card">
+  <h2>1. 整理同学的话</h2>
+  <form method="post" action="{{ url_for('lend_draft') }}">
+    <textarea name="raw_text" rows="3" placeholder="例：黄博远想借 ESP32 做串口联调，DK-06，周一送回。">{{ raw_text or '' }}</textarea>
+    <div class="actions">
+      <button class="primary" type="submit">让助手整理</button>
+      <span class="hint">整理只生成草稿，不会写账。</span>
+    </div>
+  </form>
+
+  {% if draft %}
+  <div class="evidence">
+    <div class="tag">整理来源：{{ '课程大模型' if draft.engine == 'course-api' else '本地规则替身（未配置 API 凭据）' }}</div>
+    {% if draft.evidence %}
+    <table class="mini">
+      <tr><th>字段</th><th>依据（原文或台账）</th></tr>
+      {% for item in draft.evidence %}
+      <tr><td>{{ item.field }}</td><td>{{ item.quote }}</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    {% if draft.warnings %}
+    <ul class="warn">
+      {% for w in draft.warnings %}<li>{{ w }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if draft.candidates %}
+    <p class="hint">同型号有多台，请按实物贴纸选一台（点一下填入编号）：</p>
+    <div class="chips">
+      {% for c in draft.candidates %}
+      <button type="button" class="chip" data-asset="{{ c.asset_no }}">{{ c.asset_no }} · {{ c.model }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <p class="hint">草稿只是建议，下面两栏仍需老师确认后才能办理。</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>2. 核对并签认</h2>
+  <form method="post" action="{{ url_for('lend_submit') }}" class="grid">
+    <label>资产编号
+      <input name="asset_no" id="asset_no" list="asset-list" required
+             value="{{ form.asset_no or '' }}" placeholder="按实物贴纸，如 DK-06">
+    </label>
+    <label>借用人
+      <input name="borrower" required value="{{ form.borrower or '' }}" placeholder="同学化名">
+    </label>
+    <label>用途
+      <input name="purpose" value="{{ form.purpose or '' }}" placeholder="可空">
+    </label>
+    <label>约定归还日（可空）
+      <input type="date" name="due_date" value="{{ form.due_date or '' }}">
+    </label>
+    <label>经手老师
+      <input name="teacher" required value="{{ form.teacher or '' }}" placeholder="周未 / 黎岳龙 / 陈佑楷">
+    </label>
+    <label>交付时间
+      <input type="datetime-local" name="lent_at" required value="{{ form.lent_at }}">
+    </label>
+    <div class="actions">
+      <button class="primary" type="submit">确认借出</button>
+    </div>
+  </form>
+  <datalist id="asset-list">
+    {% for d in devices %}<option value="{{ d.asset_no }}">{{ d.name }} {{ d.model }}</option>{% endfor %}
+  </datalist>
+</section>
+
+<script>
+  document.querySelectorAll('.chip').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var input = document.getElementById('asset_no');
+      input.value = el.dataset.asset;
+      input.focus();
+    });
+  });
+</script>
+{% endblock %}

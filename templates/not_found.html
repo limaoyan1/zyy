@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}没有找到{% endblock %}
+{% block content %}
+<div class="alert">{{ message }}</div>
+<p><a class="btn" href="{{ url_for('devices') }}">回到设备清单</a></p>
+{% endblock %}

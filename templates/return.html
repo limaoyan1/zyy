@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}办理归还{% endblock %}
+{% block content %}
+<h1>办理归还</h1>
+<p class="hint">只有老师实际点收并签认时间才算归还。群里说"已还""放回来了"、约定日期到了，都不能代替点收。</p>
+
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+
+<section class="card">
+  <h2>点收</h2>
+  <form method="post" action="{{ url_for('return_submit') }}" class="grid">
+    <label>资产编号
+      <select name="asset_no" required>
+        <option value="">选择在外设备</option>
+        {% for item in outstanding %}
+        <option value="{{ item.asset_no }}" {{ 'selected' if form.asset_no == item.asset_no }}>
+          {{ item.asset_no }} · {{ item.borrower }} · {{ item.lent_at }} 借出
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>点收老师
+      <input name="teacher" required value="{{ form.teacher or '' }}" placeholder="周未 / 黎岳龙 / 陈佑楷">
+    </label>
+    <label>点收时间
+      <input type="datetime-local" name="returned_at" required value="{{ form.returned_at }}">
+    </label>
+    <div class="actions">
+      <button class="primary" type="submit">确认点收</button>
+    </div>
+  </form>
+  <p class="hint">点收前请翻看实物贴纸，编号与台账一致再确认。</p>
+</section>
+
+<section class="card">
+  <h2>当前在外（{{ outstanding|length }}）</h2>
+  {% if outstanding %}
+  <table>
+    <tr><th>资产编号</th><th>设备</th><th>借用人</th><th>借出时间</th><th>约定归还日</th><th>状态</th></tr>
+    {% for item in outstanding %}
+    <tr>
+      <td><a href="{{ url_for('device_detail', asset_no=item.asset_no) }}">{{ item.asset_no }}</a></td>
+      <td>{{ item.name }}<span class="sub">{{ item.model }}</span></td>
+      <td>{{ item.borrower }}</td>
+      <td>{{ item.lent_at }}</td>
+      <td>{{ item.due_date or '未约定' }}</td>
+      <td>{% if item.overdue %}<span class="bad">已逾期</span>{% else %}<span class="ok">在借</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">目前没有设备在外。</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ device.asset_no }} 设备档案{% endblock %}
+{% block content %}
+<p class="crumb"><a href="{{ url_for('devices') }}">← 设备与历史</a></p>
+<h1>{{ device.asset_no }} · {{ device.name }}</h1>
+
+<section class="card">
+  <table class="kv">
+    <tr><th>型号或套件标识</th><td>{{ device.model }}</td></tr>
+    <tr><th>归位位置</th><td>{{ device.location or '—' }}（平时放哪儿，不代表现在在柜）</td></tr>
+    <tr><th>资料性质</th><td>{{ device.note or '—' }}</td></tr>
+    <tr><th>当前状态</th>
+      <td>
+        {% if open_loan %}<span class="bad">在外</span> · {{ open_loan["borrower"] }} 于 {{ open_loan["lent_at"] }} 借出
+        {% else %}<span class="ok">在柜</span>{% endif %}
+      </td>
+    </tr>
+  </table>
+</section>
+
+<section class="card">
+  <h2>借还记录（{{ history|length }} 笔）</h2>
+  <table>
+    <tr>
+      <th>登记位置</th><th>借用人</th><th>用途</th><th>借出签认</th><th>经手老师</th>
+      <th>约定归还日</th><th>点收签认</th><th>点收老师</th><th>状态</th>
+    </tr>
+    {% for row in history %}
+    <tr>
+      <td>{{ row.sheet_ref or '本机办理' }}</td>
+      <td><a href="{{ url_for('borrower_detail', name=row.borrower) }}">{{ row.borrower }}</a></td>
+      <td>{{ row.purpose or '—' }}</td>
+      <td>{{ row.lent_at }}</td>
+      <td>{{ row.lent_teacher or '—' }}</td>
+      <td>{{ row.due_date or '未约定' }}</td>
+      <td>{{ row.returned_at or '—' }}</td>
+      <td>{{ row.returned_teacher or '—' }}</td>
+      <td>{% if row.returned_at %}<span class="ok">已归还</span>{% else %}<span class="bad">在外</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

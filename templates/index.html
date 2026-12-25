@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}值班台{% endblock %}
+{% block content %}
+<h1>值班台</h1>
+<p class="hint">设备在外只能靠登记簿判断：有借出签认、无点收签认，就算还在外面。归位位置只是平时放哪儿。</p>
+
+<section class="stats">
+  <div class="stat"><span>{{ stats.out }}</span>当前在外</div>
+  <div class="stat {{ 'danger' if stats.overdue }}"><span>{{ stats.overdue }}</span>已过约定归还日</div>
+  <div class="stat"><span>{{ stats.lent_today }}</span>今天借出</div>
+  <div class="stat"><span>{{ stats.returned_today }}</span>今天点收</div>
+  <div class="stat"><span>{{ stats.devices }}</span>设备总数</div>
+  <div class="stat"><span>{{ stats.loans }}</span>登记笔数</div>
+</section>
+
+<section class="card">
+  <h2>还在外面（{{ outstanding|length }}）</h2>
+  {% if outstanding %}
+  <table>
+    <tr><th>资产编号</th><th>设备</th><th>借用人</th><th>借出时间</th><th>经手</th><th>约定归还日</th><th>状态</th><th></th></tr>
+    {% for item in outstanding %}
+    <tr>
+      <td><a href="{{ url_for('device_detail', asset_no=item.asset_no) }}">{{ item.asset_no }}</a></td>
+      <td>{{ item.name }}<span class="sub">{{ item.model }}</span></td>
+      <td><a href="{{ url_for('borrower_detail', name=item.borrower) }}">{{ item.borrower }}</a></td>
+      <td>{{ item.lent_at }}</td>
+      <td>{{ item.lent_teacher or '—' }}</td>
+      <td>{{ item.due_date or '未约定' }}</td>
+      <td>{% if item.overdue %}<span class="bad">已逾期</span>{% else %}<span class="ok">在借</span>{% endif %}</td>
+      <td><a class="btn" href="{{ url_for('return_form', asset_no=item.asset_no) }}">点收</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">目前没有设备在外。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>最近动作</h2>
+  <table>
+    <tr><th>资产编号</th><th>借用人</th><th>用途</th><th>借出</th><th>点收</th></tr>
+    {% for row in recent %}
+    <tr>
+      <td><a href="{{ url_for('device_detail', asset_no=row.asset_no) }}">{{ row.asset_no }}</a></td>
+      <td>{{ row.borrower }}</td>
+      <td>{{ row.purpose or '—' }}</td>
+      <td>{{ row.lent_at }}</td>
+      <td>{{ row.returned_at or '未点收' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

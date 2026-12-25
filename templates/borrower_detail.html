@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} 的借用记录{% endblock %}
+{% block content %}
+<p class="crumb"><a href="{{ url_for('devices') }}">← 设备与历史</a></p>
+<h1>{{ name }} 借过什么</h1>
+
+{% if history %}
+<section class="card">
+  <table>
+    <tr><th>资产编号</th><th>设备</th><th>用途</th><th>借出</th><th>约定归还日</th><th>点收</th><th>状态</th></tr>
+    {% for row in history %}
+    <tr>
+      <td><a href="{{ url_for('device_detail', asset_no=row.asset_no) }}">{{ row.asset_no }}</a></td>
+      <td>{{ row.name }}<span class="sub">{{ row.model }}</span></td>
+      <td>{{ row.purpose or '—' }}</td>
+      <td>{{ row.lent_at }}</td>
+      <td>{{ row.due_date or '未约定' }}</td>
+      <td>{{ row.returned_at or '—' }}</td>
+      <td>{% if row.returned_at %}<span class="ok">已归还</span>{% else %}<span class="bad">在外</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% else %}
+<p class="empty">没有查到 {{ name }} 的借用记录。</p>
+{% endif %}
+{% endblock %}

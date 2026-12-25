@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}设备借还助手{% endblock %} · 信通实训室</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <span class="brand-kicker">信息与通信学院 · 实训室值班台</span>
+      <span class="brand-title">设备借还登记簿</span>
+    </div>
+    <nav>
+      <a href="{{ url_for('index') }}" class="{{ 'on' if active == 'index' }}">值班台</a>
+      <a href="{{ url_for('lend_form') }}" class="{{ 'on' if active == 'lend' }}">借出</a>
+      <a href="{{ url_for('return_form') }}" class="{{ 'on' if active == 'return' }}">归还</a>
+      <a href="{{ url_for('devices') }}" class="{{ 'on' if active == 'devices' }}">设备与历史</a>
+    </nav>
+    <div class="seal">值班专用<br>虚构教学<br>数据</div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <span>交接时点 2026-12-18 17:00</span>
+    <span>当班 {{ today }} · 全部为虚构教学数据</span>
+  </footer>
+</body>
+</html>
